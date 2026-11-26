@@ -1,0 +1,32 @@
+# Run `uvx --isolated --refresh prek` once before installing; see README.
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: deny-pattern
+        name: Reject inline Python lint/type suppressions
+        args: ['#\s*(?:noqa\b|type:\s*ignore\b|ty:\s*ignore\b|ruff:\s*noqa\b)']
+        types: [python]
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint (cached uv tool)
+        entry: uvx --offline --isolated ruff check
+        language: system
+        types: [python]
+      - id: ruff-format-check
+        name: Ruff format (cached uv tool)
+        entry: uvx --offline --isolated ruff format --check
+        language: system
+        types: [python]
+      - id: ty-check
+        name: ty type check (cached uv tool)
+        entry: uvx --offline --isolated ty check
+        language: system
+        types: [python]
